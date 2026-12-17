@@ -382,6 +382,8 @@ function onClickValidate(
   );
 }
 
+const needNumericalVariable = ['WeightedCount', 'WeightedDensity', 'Mean', 'StandardDeviation'];
+
 export default function PointAggregationSettings(props: PortrayalSettingsProps): JSX.Element {
   const { LL } = useI18nContext();
 
@@ -460,6 +462,16 @@ export default function PointAggregationSettings(props: PortrayalSettingsProps):
       layerName: layerDescription.name,
     }) as string,
   );
+
+  const isDisabled = () => {
+    if (meshType() === PointAggregationMeshType.PolygonLayer && !meshLayerToUse()) {
+      return true;
+    }
+    if (needNumericalVariable.includes(computationType() as string)) {
+      return targetVariable() === '';
+    }
+    return false;
+  };
 
   createEffect(
     on(
@@ -569,7 +581,10 @@ export default function PointAggregationSettings(props: PortrayalSettingsProps):
         value={computationType()!}
       >
         <For each={Object.values(PointAggregationStockType)}>
-          {(v) => <option value={v}>
+          {(v) => <option
+            value={v}
+            disabled={needNumericalVariable.includes(v) && targetFields.length === 0}
+          >
             {LL().FunctionalitiesSection.PointAggregationOptions[`ComputationType${v}`]()}
           </option>}
         </For>
@@ -584,7 +599,10 @@ export default function PointAggregationSettings(props: PortrayalSettingsProps):
         value={computationType()!}
       >
         <For each={Object.values(PointAggregationRatioType)}>
-          {(v) => <option value={v}>
+          {(v) => <option
+            value={v}
+            disabled={needNumericalVariable.includes(v) && targetFields.length === 0}
+          >
             {LL().FunctionalitiesSection.PointAggregationOptions[`ComputationType${v}`]()}
           </option>}
         </For>
@@ -670,7 +688,7 @@ export default function PointAggregationSettings(props: PortrayalSettingsProps):
       onEnter={makePortrayal}
     />
     <ButtonValidation
-      disabled={false}
+      disabled={isDisabled()}
       label={ LL().FunctionalitiesSection.CreateLayer() }
       onClick={ makePortrayal }
     />
