@@ -261,7 +261,7 @@ function LinksSelection(props: LinksSelectionProps): JSX.Element {
           onChange={(values) => {
             setSelectedDestinations(values);
           }}
-          size={Mmin(5, props.origins.length) as number}
+          size={Mmin(5, props.destinations.length) as number}
           values={selectedDestinations()}
         >
           <For each={props.destinations}>
